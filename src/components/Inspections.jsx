@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { PlusIcon, SearchIcon, CloseIcon, CheckIcon } from './Icons';
+import { PlusIcon, SearchIcon, CloseIcon } from './Icons';
 
 export default function Inspections({ 
   clients, 
@@ -130,27 +130,27 @@ export default function Inspections({
   const activeClientEq = equipment.filter(e => e.client_id === selectedClientId);
 
   return (
-    <div>
+    <div className="space-y-6">
       {viewMode === 'new' ? (
         /* ==================== 模式：新增消防檢查 ==================== */
-        <div>
-          <div style={{ marginBottom: '20px' }}>
-            <span 
+        <div className="space-y-6">
+          <div>
+            <button 
               onClick={() => setViewMode('list')} 
-              style={{ color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '14px', fontWeight: 500 }}
+              className="text-slate-500 hover:text-slate-800 text-sm font-semibold flex items-center gap-1 transition"
             >
               ← 返回歷史紀錄
-            </span>
+            </button>
           </div>
 
-          <div className="card">
-            <h3 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '24px' }}>填寫安全檢查紀錄</h3>
-            <form onSubmit={handleSubmit}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px' }}>
-                <div className="form-group">
-                  <label className="form-label">受檢場所 *</label>
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-sm">
+            <h3 className="text-xl font-extrabold text-slate-800 tracking-tight mb-6">填寫安全檢查紀錄</h3>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                  <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">受檢場所 *</label>
                   <select 
-                    className="form-control"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100 transition"
                     required
                     value={selectedClientId}
                     onChange={(e) => setSelectedClientId(e.target.value)}
@@ -162,11 +162,11 @@ export default function Inspections({
                   </select>
                 </div>
 
-                <div className="form-group">
-                  <label className="form-label">檢查人員 *</label>
+                <div>
+                  <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">檢查人員 *</label>
                   <input
                     type="text"
-                    className="form-control"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100 transition"
                     placeholder="請輸入檢查員姓名"
                     required
                     value={inspector}
@@ -174,11 +174,11 @@ export default function Inspections({
                   />
                 </div>
 
-                <div className="form-group">
-                  <label className="form-label">檢查日期 *</label>
+                <div>
+                  <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">檢查日期 *</label>
                   <input
                     type="date"
-                    className="form-control"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100 transition"
                     required
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
@@ -188,50 +188,60 @@ export default function Inspections({
 
               {/* 設備動態檢查表 */}
               {selectedClientId && (
-                <div style={{ marginTop: '24px', paddingTop: '24px', borderTop: '1px solid var(--border-color)' }}>
-                  <h4 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '16px', color: 'var(--accent-red)' }}>
+                <div className="pt-6 border-t border-slate-100 space-y-4">
+                  <h4 className="text-sm font-bold text-red-500 uppercase tracking-wider mb-4">
                     場所設備現場狀態勾選 ({activeClientEq.length})
                   </h4>
 
                   {activeClientEq.length === 0 ? (
-                    <div style={{ padding: '30px', textAlign: 'center', backgroundColor: 'var(--bg-tertiary)', borderRadius: 'var(--border-radius-md)', color: 'var(--text-secondary)' }}>
+                    <div className="p-8 text-center bg-slate-50 border border-slate-100 rounded-2xl text-slate-400 text-sm">
                       該場所尚未登錄任何設備。請先到「場所管理」或「設備管理」中為該場所新增消防設備。
                     </div>
                   ) : (
-                    <div>
+                    <div className="space-y-3">
                       {activeClientEq.map(eq => {
                         const state = itemDetails[eq.id] || { status: '正常', comment: '' };
                         return (
-                          <div key={eq.id} className="inspection-item-row">
-                            <div className="inspection-item-info">
-                              <span className="inspection-item-name">{eq.name}</span>
-                              <span style={{ marginLeft: '10px', fontSize: '12px', padding: '2px 6px', backgroundColor: 'var(--bg-secondary)', borderRadius: '4px', color: 'var(--text-secondary)' }}>
+                          <div 
+                            key={eq.id} 
+                            className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 bg-slate-50 border border-slate-200/65 rounded-xl gap-4 hover:border-slate-300 transition"
+                          >
+                            <div>
+                              <span className="font-bold text-sm text-slate-700">{eq.name}</span>
+                              <span className="ml-2.5 text-[10px] font-bold px-2 py-0.5 bg-slate-200 text-slate-500 rounded-md">
                                 {eq.type}
                               </span>
-                              <div className="inspection-item-loc">放置位置: {eq.location}</div>
+                              <div className="text-xs text-slate-400 mt-1 font-medium">放置位置: {eq.location}</div>
                             </div>
 
-                            <div className="inspection-item-actions">
+                            <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
                               <input
                                 type="text"
-                                className="form-control"
-                                placeholder="填寫檢驗評語 (如: 指針在綠色範圍)"
+                                className="bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-100 transition w-full max-w-[200px]"
+                                placeholder="檢驗評語 (如: 正常)"
                                 value={state.comment}
                                 onChange={(e) => handleItemCommentChange(eq.id, e.target.value)}
-                                style={{ width: '260px', padding: '8px 12px', fontSize: '13px' }}
                               />
 
-                              <div className="switch-group">
+                              <div className="inline-flex p-0.5 bg-slate-200/70 border border-slate-300/60 rounded-lg flex-shrink-0">
                                 <button
                                   type="button"
-                                  className={`switch-btn ${state.status === '正常' ? 'active normal' : ''}`}
+                                  className={`px-3 py-1 text-xs font-bold rounded-md transition ${
+                                    state.status === '正常' 
+                                      ? 'bg-emerald-500 text-white shadow-sm' 
+                                      : 'text-slate-400 hover:text-slate-600 bg-transparent'
+                                  }`}
                                   onClick={() => handleItemStatusChange(eq.id, '正常')}
                                 >
                                   正常
                                 </button>
                                 <button
                                   type="button"
-                                  className={`switch-btn ${state.status === '異常' ? 'active abnormal' : ''}`}
+                                  className={`px-3 py-1 text-xs font-bold rounded-md transition ${
+                                    state.status === '異常' 
+                                      ? 'bg-red-500 text-white shadow-sm' 
+                                      : 'text-slate-400 hover:text-slate-600 bg-transparent'
+                                  }`}
                                   onClick={() => handleItemStatusChange(eq.id, '異常')}
                                 >
                                   異常
@@ -247,21 +257,30 @@ export default function Inspections({
               )}
 
               {/* 總結評語 */}
-              <div className="form-group" style={{ marginTop: '24px' }}>
-                <label className="form-label">安全檢查總結與改善建議</label>
+              <div className="pt-4">
+                <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">安全檢查總結與改善建議</label>
                 <textarea
-                  className="form-control"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100 transition resize-y"
                   rows="3"
                   placeholder="請輸入本次檢查的綜合評估與建議..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  style={{ resize: 'vertical' }}
                 />
               </div>
 
-              <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', marginTop: '24px' }}>
-                <button type="button" className="btn btn-secondary" onClick={() => setViewMode('list')}>取消</button>
-                <button type="submit" className="btn btn-primary" disabled={selectedClientId && activeClientEq.length === 0}>
+              <div className="flex gap-3 justify-end pt-4">
+                <button 
+                  type="button" 
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-sm rounded-xl transition"
+                  onClick={() => setViewMode('list')}
+                >
+                  取消
+                </button>
+                <button 
+                  type="submit" 
+                  className="px-5 py-2 bg-red-500 hover:bg-red-600 text-white font-semibold text-sm rounded-xl transition"
+                  disabled={selectedClientId && activeClientEq.length === 0}
+                >
                   送出安全檢查表
                 </button>
               </div>
@@ -270,56 +289,62 @@ export default function Inspections({
         </div>
       ) : (
         /* ==================== 模式：歷史檢查清單 ==================== */
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h2 style={{ fontSize: '24px', fontWeight: 700 }}>消防安全檢查紀錄</h2>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginTop: '4px' }}>記錄每次消防安全現場檢查結果，包含滅火設備、逃生通道等狀態申報。</p>
+              <h2 className="text-2xl md:text-3xl font-extrabold text-slate-800 tracking-tight">消防安全檢查紀錄</h2>
+              <p className="text-slate-500 text-sm mt-1">記錄每次消防安全現場點檢申報，包含滅火設備、信號探測等防護狀態。</p>
             </div>
-            <button className="btn btn-primary" onClick={() => setViewMode('new')}>
-              <PlusIcon /> 新增檢查
+            <button 
+              className="inline-flex items-center gap-2 px-4 py-2 bg-red-500 hover:bg-red-600 active:scale-[0.98] text-white font-semibold text-sm rounded-xl transition shadow-sm w-full sm:w-auto justify-center"
+              onClick={() => setViewMode('new')}
+            >
+              <PlusIcon /> 新增安全檢查
             </button>
           </div>
 
-          <div className="card" style={{ padding: 0 }}>
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
             {inspections.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-secondary)' }}>
-                目前尚無任何檢查紀錄。請點擊右上角新增安全檢查。
+              <div className="text-center py-16 text-slate-400 text-sm">
+                目前尚無任何安全檢查紀錄。請點擊右上角新增點檢。
               </div>
             ) : (
-              <div className="table-container">
-                <table className="table">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm border-collapse">
                   <thead>
-                    <tr>
-                      <th>檢查日期</th>
-                      <th>受檢場所</th>
-                      <th>檢查人員</th>
-                      <th>檢驗結果</th>
-                      <th>綜合評估</th>
-                      <th style={{ width: '100px', textAlign: 'center' }}>明細</th>
+                    <tr className="bg-slate-50 text-xs font-bold text-slate-400 uppercase border-b border-slate-200">
+                      <th className="px-6 py-4">檢查日期</th>
+                      <th className="px-6 py-4">受檢場所</th>
+                      <th className="px-6 py-4">檢查人員</th>
+                      <th className="px-6 py-4">檢驗結果</th>
+                      <th className="px-6 py-4">綜合評估</th>
+                      <th className="px-6 py-4 text-center" style={{ width: '100px' }}>明細</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-slate-100">
                     {[...inspections]
                       .sort((a, b) => new Date(b.date) - new Date(a.date))
                       .map(ins => (
-                        <tr key={ins.id}>
-                          <td style={{ fontWeight: 500 }}>{ins.date}</td>
-                          <td style={{ fontWeight: 600 }}>{getClientName(ins.client_id)}</td>
-                          <td>{ins.inspector}</td>
-                          <td>
-                            <span className={`badge ${ins.status === '合格' ? 'badge-success' : 'badge-danger'}`}>
+                        <tr key={ins.id} className="hover:bg-slate-50/30 transition">
+                          <td className="px-6 py-4 font-semibold text-slate-600">{ins.date}</td>
+                          <td className="px-6 py-4 font-bold text-slate-700">{getClientName(ins.client_id)}</td>
+                          <td className="px-6 py-4 text-slate-600 font-medium">{ins.inspector}</td>
+                          <td className="px-6 py-4">
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${
+                              ins.status === '合格' 
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
+                                : 'bg-red-50 text-red-700 border-red-200'
+                            }`}>
                               {ins.status}
                             </span>
                           </td>
-                          <td style={{ color: 'var(--text-secondary)', maxWidth: '280px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <td className="px-6 py-4 text-slate-400 font-medium max-w-[280px] truncate">
                             {ins.notes || '無備註'}
                           </td>
-                          <td style={{ textAlign: 'center' }}>
+                          <td className="px-6 py-4 text-center">
                             <button 
-                              className="btn btn-secondary btn-sm" 
+                              className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs rounded-lg transition"
                               onClick={() => setSelectedInsDetail(ins)}
-                              style={{ padding: '6px 12px' }}
                             >
                               檢視
                             </button>
@@ -336,81 +361,96 @@ export default function Inspections({
 
       {/* ==================== 視窗：安全檢查明細 Modal ==================== */}
       {selectedInsDetail && (
-        <div className="modal-overlay">
-          <div className="modal-content" style={{ maxWidth: '600px', padding: '28px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', pb: '12px', borderBottom: '1px solid var(--border-color)' }}>
+        <div className="fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
+          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-xl p-6 md:p-8 shadow-xl animate-in fade-in zoom-in-95 duration-150 space-y-6">
+            <div className="flex justify-between items-center pb-4 border-b border-slate-100">
               <div>
-                <h3 style={{ fontSize: '18px', fontWeight: 700 }}>消防安全檢查明細</h3>
-                <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>單號: {selectedInsDetail.id}</span>
+                <h3 className="text-lg font-bold text-slate-800">消防安全檢查明細報告</h3>
+                <span className="text-[10px] font-bold text-slate-400">單號: {selectedInsDetail.id}</span>
               </div>
               <button 
                 onClick={() => setSelectedInsDetail(null)}
-                style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}
+                className="text-slate-400 hover:text-slate-600 transition"
               >
                 <CloseIcon />
               </button>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '20px', fontSize: '14px' }}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
-                <span style={{ color: 'var(--text-secondary)', display: 'block', fontSize: '12px' }}>受檢場所</span>
-                <strong style={{ fontSize: '15px' }}>{getClientName(selectedInsDetail.client_id)}</strong>
+                <span className="text-[11px] font-bold text-slate-400 block uppercase tracking-wider">受檢場所</span>
+                <strong className="text-slate-700 text-sm mt-0.5 block">{getClientName(selectedInsDetail.client_id)}</strong>
               </div>
               <div>
-                <span style={{ color: 'var(--text-secondary)', display: 'block', fontSize: '12px' }}>地址</span>
-                <span style={{ fontSize: '13px' }}>{getClientAddress(selectedInsDetail.client_id)}</span>
+                <span className="text-[11px] font-bold text-slate-400 block uppercase tracking-wider">地址</span>
+                <span className="text-slate-550 text-xs mt-0.5 block">{getClientAddress(selectedInsDetail.client_id)}</span>
               </div>
               <div>
-                <span style={{ color: 'var(--text-secondary)', display: 'block', fontSize: '12px' }}>檢查人員</span>
-                <strong>{selectedInsDetail.inspector}</strong>
+                <span className="text-[11px] font-bold text-slate-400 block uppercase tracking-wider">檢查人員</span>
+                <strong className="text-slate-700 text-sm mt-0.5 block">{selectedInsDetail.inspector}</strong>
               </div>
               <div>
-                <span style={{ color: 'var(--text-secondary)', display: 'block', fontSize: '12px' }}>檢查日期</span>
-                <strong>{selectedInsDetail.date}</strong>
+                <span className="text-[11px] font-bold text-slate-400 block uppercase tracking-wider">檢查日期</span>
+                <strong className="text-slate-700 text-sm mt-0.5 block">{selectedInsDetail.date}</strong>
               </div>
             </div>
 
-            <div style={{ backgroundColor: 'var(--bg-tertiary)', padding: '16px', borderRadius: 'var(--border-radius-md)', marginBottom: '20px', border: '1px solid var(--border-color)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)' }}>安全評估總評</span>
-                <span className={`badge ${selectedInsDetail.status === '合格' ? 'badge-success' : 'badge-danger'}`}>
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+              <div className="flex justify-between items-center">
+                <span className="text-xs font-bold text-slate-450 uppercase tracking-wider">安全評估總評</span>
+                <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold border ${
+                  selectedInsDetail.status === '合格' 
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
+                    : 'bg-red-50 text-red-700 border-red-200'
+                }`}>
                   {selectedInsDetail.status}
                 </span>
               </div>
-              <p style={{ fontSize: '14px', whiteSpace: 'pre-wrap', color: 'var(--text-primary)' }}>
+              <p className="text-slate-650 text-sm leading-relaxed">
                 {selectedInsDetail.notes || '無特殊備註與改善要求。'}
               </p>
             </div>
 
-            <h4 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '10px' }}>各項消防設備點檢清冊</h4>
-            <div style={{ maxHeight: '200px', overflowY: 'auto', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)' }}>
-              {Object.entries(
-                typeof selectedInsDetail.item_details === 'string' 
-                  ? JSON.parse(selectedInsDetail.item_details) 
-                  : selectedInsDetail.item_details
-              ).map(([eqId, detail]) => {
-                const eq = equipment.find(e => e.id === eqId) || { name: `未知設備 (ID: ${eqId})`, location: '未知位置', type: '' };
-                return (
-                  <div key={eqId} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', borderBottom: '1px solid var(--border-color)', backgroundColor: 'var(--bg-secondary)' }}>
-                    <div>
-                      <div style={{ fontWeight: 600, fontSize: '13px' }}>{eq.name}</div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>{eq.location}</div>
-                      {detail.comment && (
-                        <div style={{ fontSize: '12px', color: 'var(--accent-yellow)', marginTop: '4px' }}>
-                          评: {detail.comment}
-                        </div>
-                      )}
+            <div className="space-y-2">
+              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">消防點檢設備細項</h4>
+              <div className="max-h-[180px] overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100">
+                {Object.entries(
+                  typeof selectedInsDetail.item_details === 'string' 
+                    ? JSON.parse(selectedInsDetail.item_details) 
+                    : selectedInsDetail.item_details
+                ).map(([eqId, detail]) => {
+                  const eq = equipment.find(e => e.id === eqId) || { name: `未知設備 (ID: ${eqId})`, location: '未知位置', type: '' };
+                  return (
+                    <div key={eqId} className="flex justify-between items-start p-3 bg-white hover:bg-slate-50/30 transition gap-4">
+                      <div>
+                        <div className="font-bold text-xs text-slate-700">{eq.name}</div>
+                        <div className="text-[10px] text-slate-400 font-medium mt-0.5">{eq.location}</div>
+                        {detail.comment && (
+                          <div className="text-xs text-amber-600 bg-amber-50 border border-amber-100 rounded px-2 py-0.5 mt-2 inline-block font-medium">
+                            評語: {detail.comment}
+                          </div>
+                        )}
+                      </div>
+                      <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold border flex-shrink-0 ${
+                        detail.status === '正常' 
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
+                          : 'bg-red-50 text-red-700 border-red-200'
+                      }`}>
+                        {detail.status}
+                      </span>
                     </div>
-                    <span className={`badge ${detail.status === '正常' ? 'badge-success' : 'badge-danger'}`} style={{ fontSize: '11px' }}>
-                      {detail.status}
-                    </span>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '24px' }}>
-              <button className="btn btn-secondary" onClick={() => setSelectedInsDetail(null)}>關閉視窗</button>
+            <div className="flex justify-end">
+              <button 
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-sm rounded-xl transition" 
+                onClick={() => setSelectedInsDetail(null)}
+              >
+                關閉視窗
+              </button>
             </div>
           </div>
         </div>

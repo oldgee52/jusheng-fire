@@ -108,27 +108,31 @@ export default function Settings({
   };
 
   return (
-    <div>
-      <div style={{ marginBottom: '24px' }}>
-        <h2 style={{ fontSize: '24px', fontWeight: 700 }}>系統整合設定</h2>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginTop: '4px' }}>
-          設定雲端 Google Sheet 資料庫的對接，或者對本機快取進行備份與還原。
-        </p>
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 className="text-2xl md:text-3xl font-extrabold text-slate-800 tracking-tight">系統整合設定</h2>
+          <p className="text-slate-500 text-sm mt-1">
+            設定雲端 Google Sheet 資料庫的對接，或者對本地快取資料進行備份與還原。
+          </p>
+        </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '24px' }}>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Google 試算表對接設定 */}
-        <div className="card" style={{ marginBottom: 0 }}>
-          <div className="card-title">
-            <span>Google Sheet 資料庫設定</span>
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-sm space-y-6">
+          <div className="pb-4 border-b border-slate-100">
+            <h3 className="text-lg font-bold text-slate-800">Google Sheet 資料庫設定</h3>
           </div>
 
-          <form onSubmit={handleSave}>
-            <div className="form-group">
-              <label className="form-label">Google Apps Script 網頁應用程式 URL</label>
+          <form onSubmit={handleSave} className="space-y-5">
+            <div>
+              <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                Google Apps Script 網頁應用程式 URL
+              </label>
               <input
                 type="url"
-                className="form-control"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100 transition"
                 placeholder="https://script.google.com/macros/s/XXXXXX/exec"
                 value={gasUrl}
                 onChange={(e) => {
@@ -136,31 +140,31 @@ export default function Settings({
                   setTestResult(null);
                 }}
               />
-              <span style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'block', marginTop: '6px' }}>
+              <span className="text-xs text-slate-400 mt-2 block leading-relaxed font-medium">
                 請貼上您部署 Google Apps Script 後所產生的 Web App URL。
               </span>
             </div>
 
             {gasUrl && (
-              <div style={{ display: 'flex', gap: '12px', marginBottom: '20px' }}>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4 bg-slate-50 border border-slate-100 p-4 rounded-xl">
                 <button 
                   type="button" 
-                  className="btn btn-secondary btn-sm" 
+                  className="px-3.5 py-2 bg-white hover:bg-slate-100 active:scale-[0.98] border border-slate-200 text-slate-700 font-bold text-xs rounded-lg transition shadow-sm flex-shrink-0" 
                   onClick={handleTestConnection}
                   disabled={testing}
                 >
                   {testing ? '連線測試中...' : '測試連線'}
                 </button>
 
-                <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: 0 }}>
+                <div className="flex items-center gap-2">
                   <input
                     type="checkbox"
                     id="syncEnabled"
+                    className="w-4 h-4 text-red-500 border-slate-300 rounded focus:ring-red-500 cursor-pointer"
                     checked={syncEnabled}
                     onChange={(e) => setSyncEnabled(e.target.checked)}
-                    style={{ width: '16px', height: '16px', cursor: 'pointer' }}
                   />
-                  <label htmlFor="syncEnabled" style={{ fontSize: '14px', fontWeight: 500, cursor: 'pointer' }}>
+                  <label htmlFor="syncEnabled" className="text-xs font-bold text-slate-600 cursor-pointer select-none">
                     啟用 Google Sheets 自動同步
                   </label>
                 </div>
@@ -168,59 +172,66 @@ export default function Settings({
             )}
 
             {testResult && (
-              <div style={{ 
-                padding: '12px 16px', 
-                borderRadius: 'var(--border-radius-md)', 
-                fontSize: '13px', 
-                marginBottom: '20px',
-                backgroundColor: testResult.success ? 'var(--accent-green-glow)' : 'var(--accent-red-glow)',
-                color: testResult.success ? 'var(--accent-green-actual)' : 'var(--accent-red)',
-                border: `1px solid ${testResult.success ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255, 77, 79, 0.2)'}`
-              }}>
+              <div className={`p-4 rounded-xl text-xs font-semibold border ${
+                testResult.success 
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
+                  : 'bg-red-50 text-red-700 border-red-200'
+              }`}>
                 {testResult.message}
               </div>
             )}
 
-            <button type="submit" className="btn btn-primary">儲存設定</button>
+            <button 
+              type="submit" 
+              className="px-5 py-2.5 bg-red-500 hover:bg-red-600 text-white font-semibold text-sm rounded-xl transition shadow-sm"
+            >
+              儲存設定
+            </button>
           </form>
         </div>
 
         {/* 本地備份與資料重設 */}
-        <div className="card" style={{ marginBottom: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-          <div>
-            <div className="card-title">
-              <span>資料備份與維護</span>
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-sm flex flex-col justify-between space-y-6">
+          <div className="space-y-5">
+            <div className="pb-4 border-b border-slate-100">
+              <h3 className="text-lg font-bold text-slate-800">資料備份與維護</h3>
             </div>
             
-            <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '20px' }}>
+            <p className="text-slate-500 text-sm leading-relaxed font-medium">
               如果未設定 Google Sheet 或是想要手動留存，您可以將本地的場所、設備與檢查紀錄完整匯出成 JSON 備份檔，隨時上傳還原。
             </p>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
-              <button className="btn btn-secondary" onClick={handleExportBackup}>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <button 
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 active:scale-[0.98] border border-slate-200 text-slate-600 font-bold text-xs rounded-lg transition"
+                onClick={handleExportBackup}
+              >
                 匯出 JSON 備份檔
               </button>
 
-              <label className="btn btn-secondary" style={{ cursor: 'pointer', display: 'inline-flex' }}>
+              <label className="px-4 py-2 bg-slate-100 hover:bg-slate-200 active:scale-[0.98] border border-slate-200 text-slate-600 font-bold text-xs rounded-lg transition cursor-pointer">
                 還原 JSON 備份檔
                 <input 
                   type="file" 
                   accept=".json" 
                   onChange={handleImportBackup} 
-                  style={{ display: 'none' }} 
+                  className="hidden" 
                 />
               </label>
             </div>
           </div>
 
-          <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '20px' }}>
-            <h4 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--accent-red)', marginBottom: '8px' }}>
+          <div className="border-t border-slate-100 pt-6">
+            <h4 className="text-sm font-bold text-red-500 uppercase tracking-wider mb-2">
               危險操作區
             </h4>
-            <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '12px' }}>
+            <p className="text-slate-400 text-xs leading-relaxed mb-4">
               這將會清除您目前所有的自訂資料，並使設定失效，還原為初始的範例狀態。
             </p>
-            <button className="btn btn-secondary" onClick={handleResetData} style={{ color: 'var(--accent-red)', borderColor: 'rgba(255, 77, 79, 0.3)' }}>
+            <button 
+              className="px-4 py-2 bg-white hover:bg-red-50 active:scale-[0.98] border border-red-200 hover:border-red-300 text-red-500 font-bold text-xs rounded-lg transition"
+              onClick={handleResetData}
+            >
               重設所有系統資料
             </button>
           </div>
@@ -228,16 +239,16 @@ export default function Settings({
       </div>
       
       {/* 底部說明 */}
-      <div className="card" style={{ marginTop: '24px' }}>
-        <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '12px' }}>
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-sm space-y-4">
+        <h3 className="text-base font-bold text-slate-800">
           💡 如何取得 Google Apps Script 網址？
         </h3>
-        <ol style={{ fontSize: '14px', color: 'var(--text-secondary)', paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <ol className="text-slate-500 text-sm font-medium leading-relaxed list-decimal list-inside space-y-2.5">
           <li>
             前往您專案的主目錄中，閱讀 
             <a 
               href="file:///C:/Users/oldge/Documents/jushengFrie/README_GAS.md" 
-              style={{ color: 'var(--accent-red)', textDecoration: 'underline', margin: '0 4px' }}
+              className="text-red-500 hover:text-red-650 font-bold underline mx-1"
             >
               README_GAS.md
             </a> 
@@ -247,7 +258,7 @@ export default function Settings({
             新建一個 Google 試算表，進入「擴充功能」-「Apps Script」，複製並貼上
             <a 
               href="file:///C:/Users/oldge/Documents/jushengFrie/google_apps_script.js" 
-              style={{ color: 'var(--accent-red)', textDecoration: 'underline', margin: '0 4px' }}
+              className="text-red-500 hover:text-red-650 font-bold underline mx-1"
             >
               google_apps_script.js
             </a>

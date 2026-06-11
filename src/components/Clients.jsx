@@ -84,97 +84,114 @@ export default function Clients({ clients, equipment, inspections, onAddClient, 
     : [];
 
   return (
-    <div>
+    <div className="space-y-6">
       {selectedClient ? (
         /* ==================== 場所詳細資訊子頁面 ==================== */
-        <div>
+        <div className="space-y-6">
           {/* 麵包屑導覽 */}
-          <div style={{ marginBottom: '20px' }}>
-            <span 
+          <div>
+            <button 
               onClick={() => setSelectedClient(null)} 
-              style={{ color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '14px', fontWeight: 500 }}
+              className="text-slate-500 hover:text-slate-800 text-sm font-semibold flex items-center gap-1 transition"
             >
               ← 返回場所列表
-            </span>
+            </button>
           </div>
 
-          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '28px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          {/* 場所核心資訊卡 */}
+          <div className="bg-white border border-slate-200/80 rounded-2xl p-6 md:p-8 shadow-sm">
+            <div className="flex flex-col md:flex-row justify-between items-start gap-4">
               <div>
-                <h2 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-primary)' }}>{selectedClient.name}</h2>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
-                  {selectedClient.address}
+                <h2 className="text-2xl font-extrabold text-slate-800 tracking-tight">{selectedClient.name}</h2>
+                <p className="text-slate-400 text-sm mt-2 flex items-center gap-1.5 font-medium">
+                  <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                  </svg>
+                  <span>{selectedClient.address}</span>
                 </p>
               </div>
-              <div style={{ display: 'flex', gap: '10px' }}>
-                <button className="btn btn-primary btn-sm" onClick={() => onNavigate('inspections', { clientId: selectedClient.id })}>
-                  安全檢查此場所
-                </button>
-              </div>
+              <button 
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-red-500 hover:bg-red-600 active:scale-[0.98] text-white font-semibold text-sm rounded-xl transition shadow-sm shadow-red-500/10 w-full md:w-auto justify-center"
+                onClick={() => onNavigate('inspections', { clientId: selectedClient.id })}
+              >
+                安全檢查此場所
+              </button>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px', marginTop: '10px', paddingTop: '20px', borderTop: '1px solid var(--border-color)' }}>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-6 pt-6 border-t border-slate-100">
               <div>
-                <span style={{ fontSize: '13px', color: 'var(--text-secondary)', display: 'block' }}>聯絡人</span>
-                <span style={{ fontSize: '16px', fontWeight: 600 }}>{selectedClient.contact_person || '未登錄'}</span>
+                <span className="text-xs font-semibold text-slate-400 block uppercase tracking-wider">聯絡人</span>
+                <span className="text-base font-bold text-slate-700 mt-1 block">{selectedClient.contact_person || '未登錄'}</span>
               </div>
               <div>
-                <span style={{ fontSize: '13px', color: 'var(--text-secondary)', display: 'block' }}>電話</span>
-                <span style={{ fontSize: '16px', fontWeight: 600 }}>{selectedClient.phone || '未登錄'}</span>
+                <span className="text-xs font-semibold text-slate-400 block uppercase tracking-wider">電話</span>
+                <span className="text-base font-bold text-slate-700 mt-1 block">{selectedClient.phone || '未登錄'}</span>
               </div>
               <div>
-                <span style={{ fontSize: '13px', color: 'var(--text-secondary)', display: 'block' }}>設備狀態</span>
-                <span style={{ fontSize: '16px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  共 {clientEquipment.length} 件設備
+                <span className="text-xs font-semibold text-slate-400 block uppercase tracking-wider">設備狀態</span>
+                <span className="text-sm font-bold text-slate-700 mt-1 flex items-center gap-2">
+                  <span>共 {clientEquipment.length} 件設備</span>
                   {getAbnormalEqCount(selectedClient.id) > 0 ? (
-                    <span className="badge badge-danger">{getAbnormalEqCount(selectedClient.id)} 件異常</span>
+                    <span className="inline-flex px-2 py-0.5 rounded-full text-xs bg-red-50 text-red-700 border border-red-200">
+                      {getAbnormalEqCount(selectedClient.id)} 異常
+                    </span>
                   ) : (
-                    <span className="badge badge-success">狀態良好</span>
+                    <span className="inline-flex px-2 py-0.5 rounded-full text-xs bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      正常
+                    </span>
                   )}
                 </span>
               </div>
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '24px' }}>
-            {/* 設備管理 */}
-            <div className="card">
-              <div className="card-title">
-                <span>場所設備清單 ({clientEquipment.length})</span>
-                <button className="btn btn-secondary btn-sm" style={{ display: 'flex', alignItems: 'center', gap: '4px' }} onClick={() => setShowAddEqModal(true)}>
+          {/* 下方分欄：設備清單與歷史 */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* 設備管理 (佔 2 欄) */}
+            <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm lg:col-span-2 space-y-5">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                <h3 className="text-lg font-bold text-slate-800">場所設備清單 ({clientEquipment.length})</h3>
+                <button 
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs rounded-lg transition"
+                  onClick={() => setShowAddEqModal(true)}
+                >
                   <PlusIcon /> 新增設備
                 </button>
               </div>
 
               {clientEquipment.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--text-secondary)' }}>
+                <div className="text-center py-16 text-slate-400 text-sm">
                   本場所目前尚無登記消防設備。請點擊上方「新增設備」進行登錄。
                 </div>
               ) : (
-                <div className="table-container">
-                  <table className="table">
+                <div className="overflow-x-auto border border-slate-100 rounded-xl">
+                  <table className="w-full text-left text-sm border-collapse">
                     <thead>
-                      <tr>
-                        <th>設備名稱</th>
-                        <th>類型</th>
-                        <th>放置位置</th>
-                        <th>狀態</th>
-                        <th>安裝日期</th>
+                      <tr className="bg-slate-50 text-xs font-bold text-slate-400 uppercase border-b border-slate-100">
+                        <th className="px-6 py-4">設備名稱</th>
+                        <th className="px-6 py-4">類型</th>
+                        <th className="px-6 py-4">放置位置</th>
+                        <th className="px-6 py-4">狀態</th>
+                        <th className="px-6 py-4">安裝日期</th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody className="divide-y divide-slate-100">
                       {clientEquipment.map(eq => (
-                        <tr key={eq.id}>
-                          <td style={{ fontWeight: 600 }}>{eq.name}</td>
-                          <td>{eq.type}</td>
-                          <td>{eq.location}</td>
-                          <td>
-                            <span className={`badge ${eq.status === '正常' ? 'badge-success' : 'badge-danger'}`}>
+                        <tr key={eq.id} className="hover:bg-slate-50/30 transition">
+                          <td className="px-6 py-4 font-bold text-slate-700">{eq.name}</td>
+                          <td className="px-6 py-4 text-slate-500 font-medium">{eq.type}</td>
+                          <td className="px-6 py-4 text-slate-600">{eq.location}</td>
+                          <td className="px-6 py-4">
+                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold border ${
+                              eq.status === '正常' 
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
+                                : 'bg-red-50 text-red-700 border-red-200'
+                            }`}>
                               {eq.status}
                             </span>
                           </td>
-                          <td>{eq.install_date}</td>
+                          <td className="px-6 py-4 text-slate-500 font-medium">{eq.install_date}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -183,40 +200,38 @@ export default function Clients({ clients, equipment, inspections, onAddClient, 
               )}
             </div>
 
-            {/* 歷史安全檢查 */}
-            <div className="card">
-              <div className="card-title">
-                <span>檢查歷史紀錄</span>
+            {/* 歷史安全檢查 (佔 1 欄) */}
+            <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-5">
+              <div className="pb-4 border-b border-slate-100">
+                <h3 className="text-lg font-bold text-slate-800">檢查歷史紀錄</h3>
               </div>
               {clientInspections.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--text-secondary)' }}>
+                <div className="text-center py-16 text-slate-400 text-sm">
                   尚無此場所的歷史檢查。
                 </div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <div className="space-y-4 max-h-[400px] overflow-y-auto pr-1">
                   {clientInspections.map(ins => (
                     <div 
                       key={ins.id} 
-                      style={{ 
-                        padding: '16px', 
-                        backgroundColor: 'var(--bg-tertiary)', 
-                        borderRadius: 'var(--border-radius-md)', 
-                        border: '1px solid var(--border-color)',
-                        cursor: 'pointer'
-                      }}
+                      className="p-4 bg-slate-50 border border-slate-100 rounded-xl hover:border-slate-200 cursor-pointer transition"
                       onClick={() => onNavigate('inspections', { viewDetailId: ins.id })}
                     >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontWeight: 600, fontSize: '14px' }}>{ins.date}</span>
-                        <span className={`badge ${ins.status === '合格' ? 'badge-success' : 'badge-danger'}`}>
+                      <div className="flex justify-between items-center">
+                        <span className="font-bold text-sm text-slate-700">{ins.date}</span>
+                        <span className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold border ${
+                          ins.status === '合格' 
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
+                            : 'bg-red-50 text-red-700 border-red-200'
+                        }`}>
                           {ins.status}
                         </span>
                       </div>
-                      <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '6px' }}>
+                      <div className="text-xs text-slate-400 mt-2 font-medium">
                         檢查員: {ins.inspector}
                       </div>
                       {ins.notes && (
-                        <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '8px', borderTop: '1px dashed var(--border-color)', paddingTop: '6px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <div className="text-xs text-slate-500 mt-2.5 pt-2.5 border-t border-dashed border-slate-200 truncate">
                           備註: {ins.notes}
                         </div>
                       )}
@@ -229,66 +244,74 @@ export default function Clients({ clients, equipment, inspections, onAddClient, 
         </div>
       ) : (
         /* ==================== 場所列表頁面 ==================== */
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h2 style={{ fontSize: '24px', fontWeight: 700 }}>場所/客戶管理</h2>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginTop: '4px' }}>登記與追蹤需要進行消防申報與檢查的各大樓、工廠與商場。</p>
+              <h2 className="text-2xl md:text-3xl font-extrabold text-slate-800 tracking-tight">場所/客戶管理</h2>
+              <p className="text-slate-500 text-sm mt-1">登記與追蹤需要進行消防安全檢查的大樓、工廠與商場場所。</p>
             </div>
-            <button className="btn btn-primary" onClick={() => setShowAddModal(true)}>
+            <button 
+              className="inline-flex items-center gap-2 px-4 py-2 bg-red-500 hover:bg-red-600 active:scale-[0.98] text-white font-semibold text-sm rounded-xl transition shadow-sm w-full sm:w-auto justify-center"
+              onClick={() => setShowAddModal(true)}
+            >
               <PlusIcon /> 新增場所
             </button>
           </div>
 
           {/* 搜尋欄 */}
-          <div className="card" style={{ padding: '16px 20px', marginBottom: '20px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div style={{ color: 'var(--text-secondary)', display: 'flex' }}><SearchIcon /></div>
+          <div className="bg-white border border-slate-200 rounded-2xl px-5 py-4 shadow-sm">
+            <div className="flex items-center gap-3">
+              <span className="text-slate-400"><SearchIcon /></span>
               <input
                 type="text"
-                className="form-control"
+                className="w-full bg-transparent border-none focus:outline-none focus:ring-0 text-slate-700 placeholder-slate-400 text-sm"
                 placeholder="搜尋場所名稱、地址..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                style={{ border: 'none', background: 'transparent', padding: '4px 0' }}
               />
             </div>
           </div>
 
           {/* 場所卡片列表 */}
           {filteredClients.length === 0 ? (
-            <div className="card" style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-secondary)' }}>
+            <div className="bg-white border border-slate-200 rounded-2xl text-center py-16 text-slate-400 text-sm shadow-sm">
               找不到符合搜尋條件的場所，或請點擊右上角新增場所。
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '20px' }}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredClients.map(client => {
                 const abnormalCount = getAbnormalEqCount(client.id);
                 return (
-                  <div key={client.id} className="card" style={{ marginBottom: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '180px' }}>
+                  <div key={client.id} className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm hover:shadow-md transition duration-200 flex flex-col justify-between min-h-[190px]">
                     <div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <div className="flex justify-between items-start gap-2">
                         <h3 
                           onClick={() => setSelectedClient(client)}
-                          style={{ fontSize: '18px', fontWeight: 700, cursor: 'pointer', hover: { color: 'var(--accent-red)' } }}
-                          className="client-link"
+                          className="font-extrabold text-slate-800 text-base hover:text-red-500 transition duration-150 cursor-pointer"
                         >
                           {client.name}
                         </h3>
                         {abnormalCount > 0 ? (
-                          <span className="badge badge-danger">{abnormalCount} 異常</span>
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200 flex-shrink-0">
+                            {abnormalCount} 異常
+                          </span>
                         ) : (
-                          <span className="badge badge-success">良好</span>
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 flex-shrink-0">
+                            良好
+                          </span>
                         )}
                       </div>
-                      <p style={{ color: 'var(--text-secondary)', fontSize: '13px', marginTop: '8px', overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
+                      <p className="text-slate-400 text-xs font-medium mt-2 line-clamp-2 leading-relaxed">
                         {client.address}
                       </p>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '20px', paddingTop: '12px', borderTop: '1px solid var(--border-color)', fontSize: '13px', color: 'var(--text-secondary)' }}>
-                      <span>設備數量: <strong style={{ color: 'var(--text-primary)' }}>{getEqCount(client.id)}</strong></span>
-                      <button className="btn btn-secondary btn-sm" onClick={() => setSelectedClient(client)}>
+                    <div className="flex justify-between items-center mt-6 pt-4 border-t border-slate-100 text-xs font-semibold text-slate-500">
+                      <span>設備數量: <strong className="text-slate-800 text-sm font-bold">{getEqCount(client.id)}</strong></span>
+                      <button 
+                        className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-600 font-bold text-xs rounded-lg transition"
+                        onClick={() => setSelectedClient(client)}
+                      >
                         進入管理
                       </button>
                     </div>
@@ -302,63 +325,74 @@ export default function Clients({ clients, equipment, inspections, onAddClient, 
 
       {/* ==================== 視窗：新增場所 Modal ==================== */}
       {showAddModal && (
-        <div className="modal-overlay">
-          <div className="modal-content">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-              <h3 style={{ fontSize: '18px', fontWeight: 700 }}>新增場所</h3>
+        <div className="fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
+          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-6 md:p-8 shadow-xl animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-lg font-bold text-slate-800">新增列管場所</h3>
               <button 
                 onClick={() => setShowAddModal(false)}
-                style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}
+                className="text-slate-400 hover:text-slate-600 transition"
               >
                 <CloseIcon />
               </button>
             </div>
-            <form onSubmit={handleAddClientSubmit}>
-              <div className="form-group">
-                <label className="form-label">場所/客戶名稱 *</label>
+            <form onSubmit={handleAddClientSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">場所/客戶名稱 *</label>
                 <input
                   type="text"
-                  className="form-control"
-                  placeholder="例如: 巨盛科技辦公大樓"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100 transition"
+                  placeholder="例如: 台北巨盛大樓"
                   required
                   value={newClient.name}
                   onChange={(e) => setNewClient({ ...newClient, name: e.target.value })}
                 />
               </div>
-              <div className="form-group">
-                <label className="form-label">地址 *</label>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">地址 *</label>
                 <input
                   type="text"
-                  className="form-control"
-                  placeholder="請輸入完整地址"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100 transition"
+                  placeholder="請輸入場所完整地址"
                   required
                   value={newClient.address}
                   onChange={(e) => setNewClient({ ...newClient, address: e.target.value })}
                 />
               </div>
-              <div className="form-group">
-                <label className="form-label">聯絡人</label>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">現場負責人/聯絡人</label>
                 <input
                   type="text"
-                  className="form-control"
-                  placeholder="現場負責人姓名"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100 transition"
+                  placeholder="聯絡人姓名"
                   value={newClient.contact_person}
                   onChange={(e) => setNewClient({ ...newClient, contact_person: e.target.value })}
                 />
               </div>
-              <div className="form-group">
-                <label className="form-label">電話</label>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">聯絡電話</label>
                 <input
                   type="text"
-                  className="form-control"
-                  placeholder="聯絡電話"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100 transition"
+                  placeholder="聯絡電話或手機"
                   value={newClient.phone}
                   onChange={(e) => setNewClient({ ...newClient, phone: e.target.value })}
                 />
               </div>
-              <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', marginTop: '24px' }}>
-                <button type="button" className="btn btn-secondary" onClick={() => setShowAddModal(false)}>取消</button>
-                <button type="submit" className="btn btn-primary">新增</button>
+              <div className="flex gap-3 justify-end pt-4">
+                <button 
+                  type="button" 
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-sm rounded-xl transition"
+                  onClick={() => setShowAddModal(false)}
+                >
+                  取消
+                </button>
+                <button 
+                  type="submit" 
+                  className="px-5 py-2 bg-red-500 hover:bg-red-600 text-white font-semibold text-sm rounded-xl transition"
+                >
+                  確認新增
+                </button>
               </div>
             </form>
           </div>
@@ -367,36 +401,36 @@ export default function Clients({ clients, equipment, inspections, onAddClient, 
 
       {/* ==================== 視窗：新增設備 Modal ==================== */}
       {showAddEqModal && selectedClient && (
-        <div className="modal-overlay">
-          <div className="modal-content">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-              <h3 style={{ fontSize: '18px', fontWeight: 700 }}>新增消防設備</h3>
+        <div className="fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
+          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-6 md:p-8 shadow-xl animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-bold text-slate-800">新增消防設備</h3>
               <button 
                 onClick={() => setShowAddEqModal(false)}
-                style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}
+                className="text-slate-400 hover:text-slate-600 transition"
               >
                 <CloseIcon />
               </button>
             </div>
-            <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '16px' }}>
-              登錄至場所: <strong>{selectedClient.name}</strong>
+            <p className="text-xs text-slate-500 mb-5 font-semibold">
+              登錄場所: <span className="text-slate-800">{selectedClient.name}</span>
             </p>
-            <form onSubmit={handleAddEqSubmit}>
-              <div className="form-group">
-                <label className="form-label">設備名稱 *</label>
+            <form onSubmit={handleAddEqSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">設備名稱 *</label>
                 <input
                   type="text"
-                  className="form-control"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100 transition"
                   placeholder="例如: ABC乾粉滅火器"
                   required
                   value={newEq.name}
                   onChange={(e) => setNewEq({ ...newEq, name: e.target.value })}
                 />
               </div>
-              <div className="form-group">
-                <label className="form-label">設備類型 *</label>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">設備類型 *</label>
                 <select 
-                  className="form-control"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100 transition"
                   value={newEq.type}
                   onChange={(e) => setNewEq({ ...newEq, type: e.target.value })}
                 >
@@ -408,42 +442,45 @@ export default function Clients({ clients, equipment, inspections, onAddClient, 
                   <option value="其他">其他</option>
                 </select>
               </div>
-              <div className="form-group">
-                <label className="form-label">放置位置 *</label>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">放置位置 *</label>
                 <input
                   type="text"
-                  className="form-control"
-                  placeholder="例如: 2F 西側走廊旁"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100 transition"
+                  placeholder="例如: 1F大門入口左側"
                   required
                   value={newEq.location}
                   onChange={(e) => setNewEq({ ...newEq, location: e.target.value })}
                 />
               </div>
-              <div className="form-group">
-                <label className="form-label">安裝日期</label>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">安裝啟用日期</label>
                 <input
                   type="date"
-                  className="form-control"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100 transition"
                   value={newEq.install_date}
                   onChange={(e) => setNewEq({ ...newEq, install_date: e.target.value })}
                 />
               </div>
-              <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', marginTop: '24px' }}>
-                <button type="button" className="btn btn-secondary" onClick={() => setShowAddEqModal(false)}>取消</button>
-                <button type="submit" className="btn btn-primary">新增設備</button>
+              <div className="flex gap-3 justify-end pt-4">
+                <button 
+                  type="button" 
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-sm rounded-xl transition"
+                  onClick={() => setShowAddEqModal(false)}
+                >
+                  取消
+                </button>
+                <button 
+                  type="submit" 
+                  className="px-5 py-2 bg-red-500 hover:bg-red-600 text-white font-semibold text-sm rounded-xl transition"
+                >
+                  新增設備
+                </button>
               </div>
             </form>
           </div>
         </div>
       )}
-
-      {/* 局部樣式 */}
-      <style>{`
-        .client-link:hover {
-          color: var(--accent-red) !important;
-          transition: color 0.2s;
-        }
-      `}</style>
     </div>
   );
 }
