@@ -1,4 +1,4 @@
-// 消防檢查系統 - 資料服務層 (LocalStorage & Google Sheets 同步)
+// 消防檢查系統 - 資料服務層 (LocalStorage & Google Sheets Apps Script 直接連線版)
 
 const LOCAL_STORAGE_KEYS = {
   CLIENTS: 'fire_inspect_clients',
@@ -68,7 +68,7 @@ const fetchFromGAS = async (url) => {
 };
 
 const postToGAS = async (url, action, payload) => {
-  // 使用 text/plain 繞過 CORS Preflight
+  // 使用 text/plain 繞過 CORS Preflight (OPTIONS 預檢)
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain' },
@@ -110,7 +110,6 @@ export const db = {
         }
       } catch (e) {
         console.warn('同步遠端資料失敗，改為讀取本機快取:', e);
-        // 拋出錯誤讓 UI 可以顯示警告，但仍然回傳本地資料
         return {
           ...this.getLocalDataOnly(),
           source: 'LocalStorage (離線模式)',
@@ -136,12 +135,12 @@ export const db = {
   async addClient(client) {
     const newClient = { ...client, id: client.id || 'client-' + Date.now(), created_at: new Date().toISOString() };
     
-    // 寫入本地
+    // 1. 寫入本地
     const clients = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.CLIENTS)) || [];
     clients.push(newClient);
     localStorage.setItem(LOCAL_STORAGE_KEYS.CLIENTS, JSON.stringify(clients));
 
-    // 同步遠端
+    // 2. 同步遠端
     const settings = this.getSettings();
     if (settings.gasUrl && settings.syncEnabled) {
       try {
@@ -158,12 +157,12 @@ export const db = {
   async addEquipment(eq) {
     const newEq = { ...eq, id: eq.id || 'eq-' + Date.now(), created_at: new Date().toISOString() };
     
-    // 寫入本地
+    // 1. 寫入本地
     const equipment = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.EQUIPMENT)) || [];
     equipment.push(newEq);
     localStorage.setItem(LOCAL_STORAGE_KEYS.EQUIPMENT, JSON.stringify(equipment));
 
-    // 同步遠端
+    // 2. 同步遠端
     const settings = this.getSettings();
     if (settings.gasUrl && settings.syncEnabled) {
       try {
@@ -177,7 +176,7 @@ export const db = {
   },
 
   async updateEquipment(updatedEq) {
-    // 寫入本地
+    // 1. 寫入本地
     const equipment = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.EQUIPMENT)) || [];
     const idx = equipment.findIndex(e => e.id === updatedEq.id);
     if (idx !== -1) {
@@ -185,7 +184,7 @@ export const db = {
       localStorage.setItem(LOCAL_STORAGE_KEYS.EQUIPMENT, JSON.stringify(equipment));
     }
 
-    // 同步遠端
+    // 2. 同步遠端
     const settings = this.getSettings();
     if (settings.gasUrl && settings.syncEnabled) {
       try {
@@ -198,12 +197,12 @@ export const db = {
   },
 
   async deleteEquipment(id) {
-    // 寫入本地
+    // 1. 寫入本地
     const equipment = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.EQUIPMENT)) || [];
     const filtered = equipment.filter(e => e.id !== id);
     localStorage.setItem(LOCAL_STORAGE_KEYS.EQUIPMENT, JSON.stringify(filtered));
 
-    // 同步遠端
+    // 2. 同步遠端
     const settings = this.getSettings();
     if (settings.gasUrl && settings.syncEnabled) {
       try {
