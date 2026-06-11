@@ -1,0 +1,3 @@
+# 禁止所有搜尋引擎爬蟲索引此網站
+User-agent: *
+Disallow: /
