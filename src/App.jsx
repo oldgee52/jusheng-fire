@@ -32,7 +32,7 @@ function App() {
   // 導航與介面狀態
   const [currentTab, setCurrentTab] = useState('dashboard');
   const [navigationParams, setNavigationParams] = useState(null);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true); // 行動端預設收合
 
   // 載入資料
   const loadData = async (forceSync = false) => {
@@ -63,6 +63,19 @@ function App() {
   useEffect(() => {
     setSettings(db.getSettings());
     loadData();
+    
+    // 監聽螢幕寬度，在大螢幕時預設展開側邊欄
+    const handleResize = () => {
+      if (window.innerWidth > 768) {
+        setSidebarCollapsed(false);
+      } else {
+        setSidebarCollapsed(true);
+      }
+    };
+    
+    handleResize(); // 執行一次
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   // 跨頁面跳轉導航輔助
@@ -254,90 +267,131 @@ function App() {
     }
   };
 
+  const isOnline = settings.gasUrl && settings.syncEnabled;
+
   return (
-    <div className="app-container">
+    <div className="flex min-h-screen bg-slate-50/40 relative">
+      {/* 行動端遮罩 (側邊欄打開時) */}
+      {!sidebarCollapsed && (
+        <div 
+          className="fixed inset-0 bg-slate-900/40 z-40 md:hidden backdrop-blur-sm"
+          onClick={() => setSidebarCollapsed(true)}
+        />
+      )}
+
       {/* 側邊導覽列 */}
-      <aside className={`sidebar ${sidebarCollapsed ? 'collapsed' : ''}`}>
-        <div className="sidebar-brand">
-          <span className="sidebar-logo">
-            <FireIcon />
-          </span>
-          <span className="sidebar-title">巨盛消防設備</span>
+      <aside 
+        className={`fixed md:sticky top-0 bottom-0 left-0 w-64 bg-white border-r border-slate-200 flex flex-col p-6 flex-shrink-0 z-50 transition-transform duration-300 md:translate-x-0 ${
+          sidebarCollapsed ? '-translate-x-full' : 'translate-x-0'
+        } h-screen`}
+      >
+        <div className="flex items-center justify-between mb-8 pb-4 border-b border-slate-100">
+          <div className="flex items-center gap-3">
+            <span className="text-red-500 text-2xl">
+              <FireIcon />
+            </span>
+            <span className="font-extrabold text-lg tracking-tight text-slate-800">巨盛消防設備</span>
+          </div>
+          <button 
+            className="md:hidden text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition"
+            onClick={() => setSidebarCollapsed(true)}
+          >
+            ✕
+          </button>
         </div>
 
-        <nav style={{ flexGrow: 1 }}>
-          <ul className="sidebar-menu">
+        <nav className="flex-1">
+          <ul className="space-y-1">
             <li 
-              className={`menu-item ${currentTab === 'dashboard' ? 'active' : ''}`}
+              className={`flex items-center gap-3.5 px-4 py-3 rounded-xl font-bold text-sm cursor-pointer transition duration-150 ${
+                currentTab === 'dashboard' 
+                  ? 'bg-red-50/70 text-red-500' 
+                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
+              }`}
               onClick={() => handleNavigate('dashboard')}
             >
-              <span className="menu-icon"><DashboardIcon /></span>
+              <DashboardIcon />
               <span>營運儀表板</span>
             </li>
             <li 
-              className={`menu-item ${currentTab === 'clients' ? 'active' : ''}`}
+              className={`flex items-center gap-3.5 px-4 py-3 rounded-xl font-bold text-sm cursor-pointer transition duration-150 ${
+                currentTab === 'clients' 
+                  ? 'bg-red-50/70 text-red-500' 
+                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
+              }`}
               onClick={() => handleNavigate('clients')}
             >
-              <span className="menu-icon"><ClientsIcon /></span>
+              <ClientsIcon />
               <span>場所/客戶管理</span>
             </li>
             <li 
-              className={`menu-item ${currentTab === 'equipment' ? 'active' : ''}`}
+              className={`flex items-center gap-3.5 px-4 py-3 rounded-xl font-bold text-sm cursor-pointer transition duration-150 ${
+                currentTab === 'equipment' 
+                  ? 'bg-red-50/70 text-red-500' 
+                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
+              }`}
               onClick={() => handleNavigate('equipment')}
             >
-              <span className="menu-icon"><EquipmentIcon /></span>
+              <EquipmentIcon />
               <span>消防設備管理</span>
             </li>
             <li 
-              className={`menu-item ${currentTab === 'inspections' ? 'active' : ''}`}
+              className={`flex items-center gap-3.5 px-4 py-3 rounded-xl font-bold text-sm cursor-pointer transition duration-150 ${
+                currentTab === 'inspections' 
+                  ? 'bg-red-50/70 text-red-500' 
+                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
+              }`}
               onClick={() => handleNavigate('inspections')}
             >
-              <span className="menu-icon"><InspectionIcon /></span>
+              <InspectionIcon />
               <span>新增安全檢查</span>
             </li>
             <li 
-              className={`menu-item ${currentTab === 'settings' ? 'active' : ''}`}
+              className={`flex items-center gap-3.5 px-4 py-3 rounded-xl font-bold text-sm cursor-pointer transition duration-150 ${
+                currentTab === 'settings' 
+                  ? 'bg-red-50/70 text-red-500' 
+                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
+              }`}
               onClick={() => handleNavigate('settings')}
             >
-              <span className="menu-icon"><SettingsIcon /></span>
+              <SettingsIcon />
               <span>系統設定</span>
             </li>
           </ul>
         </nav>
 
         {/* 底部署標：同步連線狀態 */}
-        <div className="sidebar-status">
-          <div className="status-indicator">
-            <span className={`status-dot ${settings.gasUrl && settings.syncEnabled ? 'status-online' : 'status-offline'}`}></span>
-            <span>
-              {settings.gasUrl && settings.syncEnabled ? 'Google Sheet 雲端連線' : 'LocalStorage 本機模式'}
+        <div className="mt-auto p-4 bg-slate-50 border border-slate-100 rounded-2xl">
+          <div className="flex items-center gap-2.5">
+            <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-amber-500'} animate-status-pulse`} />
+            <span className="text-[11px] font-bold text-slate-500">
+              {isOnline ? 'Google Sheet 雲端連線' : 'LocalStorage 本機模式'}
             </span>
           </div>
         </div>
       </aside>
 
       {/* 主內容區塊 */}
-      <main className="main-content">
-        <header className="header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+      <div className="flex-1 flex flex-col min-h-screen overflow-x-hidden">
+        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 md:px-10 sticky top-0 z-30 shadow-sm shadow-slate-100/50">
+          <div className="flex items-center gap-4">
             <button 
-              className="hamburger" 
-              onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-              style={{ display: window.innerWidth <= 768 ? 'block' : 'none' }}
+              className="md:hidden text-slate-500 hover:text-slate-800 p-2 rounded-lg hover:bg-slate-100 transition"
+              onClick={() => setSidebarCollapsed(false)}
             >
               ☰
             </button>
-            <h1 className="header-title">{getTabTitle()}</h1>
+            <h1 className="text-base md:text-lg font-extrabold text-slate-800">{getTabTitle()}</h1>
           </div>
-          <div className="header-meta">
-            <span>消防安檢紀錄系統 v1.0.0</span>
+          <div className="text-xs font-bold text-slate-400">
+            <span>消防安檢點檢系統 v1.0.0</span>
           </div>
         </header>
 
-        <section className="page-body">
+        <section className="p-6 md:p-10 flex-1 max-w-[1600px] w-full mx-auto">
           {renderTabContent()}
         </section>
-      </main>
+      </div>
     </div>
   );
 }

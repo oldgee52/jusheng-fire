@@ -23,106 +23,127 @@ export default function Dashboard({ clients, equipment, inspections, settings, s
   };
 
   return (
-    <div>
+    <div className="space-y-8">
       {/* 頂部同步狀態列 */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 style={{ fontSize: '24px', fontWeight: 700 }}>營運概況 Dashboard</h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginTop: '4px' }}>
-            目前數據來源：<strong style={{ color: 'var(--accent-red)' }}>{syncStatus.source}</strong>
-            {syncStatus.error && ` (連線異常: ${syncStatus.error})`}
+          <h2 className="text-2xl md:text-3xl font-extrabold text-slate-800 tracking-tight">營運概況 Dashboard</h2>
+          <p className="text-slate-500 text-sm mt-1">
+            目前數據來源：
+            <span className="font-semibold text-red-500">{syncStatus.source}</span>
+            {syncStatus.error && <span className="text-red-600 font-medium ml-1"> (連線異常: {syncStatus.error})</span>}
           </p>
         </div>
         {settings.gasUrl && (
           <button 
-            className="btn btn-secondary btn-sm" 
+            className="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 border border-slate-200 font-semibold text-sm rounded-xl transition shadow-sm"
             onClick={onForceSync}
             disabled={syncStatus.syncing}
-            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
           >
-            <SyncIcon className={syncStatus.syncing ? 'spin-animation' : ''} />
-            {syncStatus.syncing ? '同步中...' : '手動同步'}
+            <SyncIcon className={`w-4 h-4 text-slate-500 ${syncStatus.syncing ? 'animate-spin' : ''}`} />
+            <span>{syncStatus.syncing ? '同步中...' : '手動同步'}</span>
           </button>
         )}
       </div>
 
       {/* 數據統計格網 */}
-      <div className="stat-grid">
-        <div className="card stat-card" onClick={() => onNavigate('clients')} style={{ cursor: 'pointer' }}>
-          <div className="stat-icon" style={{ color: '#00b0ff', backgroundColor: 'rgba(0, 176, 255, 0.1)' }}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div 
+          className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm hover:shadow-md transition duration-200 flex items-center gap-5 cursor-pointer"
+          onClick={() => onNavigate('clients')}
+        >
+          <div className="w-12 h-12 rounded-xl flex items-center justify-center text-sky-600 bg-sky-50 border border-sky-100">
             <ClientsIcon />
           </div>
-          <div className="stat-info">
-            <span className="stat-label">檢查場所</span>
-            <span className="stat-value">{totalClients}</span>
+          <div>
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">檢查場所</span>
+            <span className="text-3xl font-extrabold text-slate-800 mt-1 block leading-none">{totalClients}</span>
           </div>
         </div>
 
-        <div className="card stat-card" onClick={() => onNavigate('equipment')} style={{ cursor: 'pointer' }}>
-          <div className="stat-icon" style={{ color: '#ffc107', backgroundColor: 'rgba(255, 193, 7, 0.1)' }}>
+        <div 
+          className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm hover:shadow-md transition duration-200 flex items-center gap-5 cursor-pointer"
+          onClick={() => onNavigate('equipment')}
+        >
+          <div className="w-12 h-12 rounded-xl flex items-center justify-center text-amber-600 bg-amber-50 border border-amber-100">
             <EquipmentIcon />
           </div>
-          <div className="stat-info">
-            <span className="stat-label">列管設備總數</span>
-            <span className="stat-value">{totalEq}</span>
+          <div>
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">列管設備總數</span>
+            <span className="text-3xl font-extrabold text-slate-800 mt-1 block leading-none">{totalEq}</span>
           </div>
         </div>
 
-        <div className="card stat-card" onClick={() => onNavigate('equipment')} style={{ cursor: 'pointer' }}>
-          <div className="stat-icon" style={{ color: 'var(--accent-red)', backgroundColor: 'var(--accent-red-glow)' }}>
+        <div 
+          className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm hover:shadow-md transition duration-200 flex items-center gap-5 cursor-pointer"
+          onClick={() => onNavigate('equipment')}
+        >
+          <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${abnormalEq > 0 ? 'text-red-600 bg-red-50 border-red-100' : 'text-slate-400 bg-slate-50 border-slate-100'} border`}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
               <line x1="12" y1="9" x2="12" y2="13" />
               <line x1="12" y1="17" x2="12.01" y2="17" />
             </svg>
           </div>
-          <div className="stat-info">
-            <span className="stat-label">異常待修設備</span>
-            <span className="stat-value" style={{ color: abnormalEq > 0 ? 'var(--accent-red)' : 'inherit' }}>{abnormalEq}</span>
+          <div>
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">異常待修設備</span>
+            <span className={`text-3xl font-extrabold mt-1 block leading-none ${abnormalEq > 0 ? 'text-red-500' : 'text-slate-800'}`}>{abnormalEq}</span>
           </div>
         </div>
 
-        <div className="card stat-card" onClick={() => onNavigate('inspections')} style={{ cursor: 'pointer' }}>
-          <div className="stat-icon" style={{ color: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)' }}>
+        <div 
+          className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm hover:shadow-md transition duration-200 flex items-center gap-5 cursor-pointer"
+          onClick={() => onNavigate('inspections')}
+        >
+          <div className="w-12 h-12 rounded-xl flex items-center justify-center text-emerald-600 bg-emerald-50 border border-emerald-100">
             <InspectionIcon />
           </div>
-          <div className="stat-info">
-            <span className="stat-label">累計檢查紀錄</span>
-            <span className="stat-value">{totalInspections}</span>
+          <div>
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">累計檢查紀錄</span>
+            <span className="text-3xl font-extrabold text-slate-800 mt-1 block leading-none">{totalInspections}</span>
           </div>
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '24px' }}>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* 最近檢查紀錄 */}
-        <div className="card" style={{ marginBottom: 0 }}>
-          <div className="card-title">
-            <span>最近消防檢查</span>
-            <button className="btn btn-secondary btn-sm" onClick={() => onNavigate('inspections')}>查看全部</button>
+        <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm hover:shadow-md transition duration-200">
+          <div className="flex items-center justify-between pb-5 border-b border-slate-100 mb-5">
+            <h3 className="text-lg font-bold text-slate-800">最近消防檢查</h3>
+            <button 
+              className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs rounded-lg transition"
+              onClick={() => onNavigate('inspections')}
+            >
+              查看全部
+            </button>
           </div>
           {recentInspections.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--text-secondary)' }}>
+            <div className="text-center py-12 text-slate-400 text-sm">
               目前尚無檢查紀錄，請點擊左側「新增檢查」開始。
             </div>
           ) : (
-            <div className="table-container">
-              <table className="table">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm border-collapse">
                 <thead>
-                  <tr>
-                    <th>檢查日期</th>
-                    <th>檢查場所</th>
-                    <th>檢查員</th>
-                    <th>結果</th>
+                  <tr className="text-xs font-bold text-slate-400 uppercase border-b border-slate-100">
+                    <th className="pb-3">檢查日期</th>
+                    <th className="pb-3">檢查場所</th>
+                    <th className="pb-3">檢查員</th>
+                    <th className="pb-3 text-right">結果</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-slate-50">
                   {recentInspections.map(ins => (
-                    <tr key={ins.id}>
-                      <td>{ins.date}</td>
-                      <td style={{ fontWeight: 500 }}>{getClientName(ins.client_id)}</td>
-                      <td>{ins.inspector}</td>
-                      <td>
-                        <span className={`badge ${ins.status === '合格' ? 'badge-success' : 'badge-danger'}`}>
+                    <tr key={ins.id} className="hover:bg-slate-50/50 transition">
+                      <td className="py-3 text-slate-500 font-medium">{ins.date}</td>
+                      <td className="py-3 font-semibold text-slate-700">{getClientName(ins.client_id)}</td>
+                      <td className="py-3 text-slate-600">{ins.inspector}</td>
+                      <td className="py-3 text-right">
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+                          ins.status === '合格' 
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
+                            : 'bg-red-50 text-red-700 border-red-200'
+                        }`}>
                           {ins.status}
                         </span>
                       </td>
@@ -135,48 +156,53 @@ export default function Dashboard({ clients, equipment, inspections, settings, s
         </div>
 
         {/* 異常設備告警欄 */}
-        <div className="card" style={{ marginBottom: 0 }}>
-          <div className="card-title">
-            <span style={{ color: abnormalList.length > 0 ? 'var(--accent-red)' : 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              {abnormalList.length > 0 && <span className="status-dot status-offline" style={{ display: 'inline-block' }}></span>}
-              異常故障設備告警 ({abnormalList.length})
-            </span>
-            <button className="btn btn-secondary btn-sm" onClick={() => onNavigate('equipment')}>設備管理</button>
+        <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm hover:shadow-md transition duration-200">
+          <div className="flex items-center justify-between pb-5 border-b border-slate-100 mb-5">
+            <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+              {abnormalList.length > 0 && (
+                <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse inline-block" />
+              )}
+              <span>異常故障設備告警 ({abnormalList.length})</span>
+            </h3>
+            <button 
+              className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs rounded-lg transition"
+              onClick={() => onNavigate('equipment')}
+            >
+              設備管理
+            </button>
           </div>
           {abnormalList.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
-              <span style={{ fontSize: '32px', color: '#10b981' }}>✓</span>
-              <span style={{ color: '#10b981', fontWeight: 600 }}>全系統設備狀態良好</span>
-              <span>無任何異常故障設備</span>
+            <div className="text-center py-10 flex flex-col items-center justify-center space-y-3">
+              <div className="w-12 h-12 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-500 flex items-center justify-center text-xl font-bold">
+                ✓
+              </div>
+              <div>
+                <h4 className="text-sm font-bold text-emerald-700">全系統設備狀態良好</h4>
+                <p className="text-slate-400 text-xs mt-0.5">目前無任何異常故障設備。</p>
+              </div>
             </div>
           ) : (
-            <div style={{ maxHeight: '300px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div className="max-h-[300px] overflow-y-auto space-y-3 pr-1">
               {abnormalList.map(eq => (
-                <div key={eq.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: 'var(--bg-tertiary)', borderRadius: 'var(--border-radius-md)', borderLeft: '3px solid var(--accent-red)' }}>
+                <div 
+                  key={eq.id} 
+                  className="flex items-center justify-between p-4 bg-slate-50 border border-slate-100 rounded-xl hover:border-slate-200 transition"
+                >
                   <div>
-                    <div style={{ fontWeight: 600, fontSize: '14px' }}>{eq.name}</div>
-                    <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                    <h4 className="font-bold text-sm text-slate-700">{eq.name}</h4>
+                    <p className="text-xs text-slate-400 mt-1">
                       {getClientName(eq.client_id)} · {eq.location}
-                    </div>
+                    </p>
                   </div>
-                  <span className="badge badge-danger">異常</span>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">
+                    異常
+                  </span>
                 </div>
               ))}
             </div>
           )}
         </div>
       </div>
-
-      {/* CSS 動畫樣式注入 */}
-      <style>{`
-        @keyframes spin {
-          0% { transform: rotate(0deg); }
-          100% { transform: rotate(360deg); }
-        }
-        .spin-animation {
-          animation: spin 1s linear infinite;
-        }
-      `}</style>
     </div>
   );
 }
