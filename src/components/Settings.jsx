@@ -13,21 +13,22 @@ export default function Settings({
   onImportData, 
   onResetData 
 }) {
-  const [gasUrl, setGasUrl] = useState(settings.gasUrl || '');
+  const [gasUrl, setGasUrl] = useState((settings.gasUrl || '').trim());
   const [syncEnabled, setSyncEnabled] = useState(settings.syncEnabled || false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState(null);
 
   // 測試連線
   const handleTestConnection = async () => {
-    if (!gasUrl) {
+    const trimmedUrl = gasUrl.trim();
+    if (!trimmedUrl) {
       alert('請先輸入 Google Apps Script 網址');
       return;
     }
     setTesting(true);
     setTestResult(null);
     try {
-      const res = await db.testConnection(gasUrl);
+      const res = await db.testConnection(trimmedUrl);
       if (res.success) {
         setTestResult({
           success: true,
@@ -52,9 +53,10 @@ export default function Settings({
   // 儲存設定
   const handleSave = (e) => {
     e.preventDefault();
+    const trimmedUrl = gasUrl.trim();
     onSaveSettings({
-      gasUrl,
-      syncEnabled: gasUrl ? syncEnabled : false // 沒填網址不能開啟同步
+      gasUrl: trimmedUrl,
+      syncEnabled: trimmedUrl ? syncEnabled : false // 沒填網址不能開啟同步
     });
     alert('設定已儲存！');
   };
@@ -136,8 +138,12 @@ export default function Settings({
                 placeholder="https://script.google.com/macros/s/XXXXXX/exec"
                 value={gasUrl}
                 onChange={(e) => {
-                  setGasUrl(e.target.value);
+                  const val = e.target.value;
+                  setGasUrl(val);
                   setTestResult(null);
+                  if (!val.trim()) {
+                    setSyncEnabled(false);
+                  }
                 }}
               />
               <span className="text-xs text-slate-400 mt-2 block leading-relaxed font-medium">
@@ -145,7 +151,7 @@ export default function Settings({
               </span>
             </div>
 
-            {gasUrl && (
+            {gasUrl.trim() && (
               <div className="flex flex-col sm:flex-row sm:items-center gap-4 bg-slate-50 border border-slate-100 p-4 rounded-xl">
                 <button 
                   type="button" 
@@ -171,7 +177,7 @@ export default function Settings({
               </div>
             )}
 
-            {testResult && (
+            {gasUrl.trim() && testResult && (
               <div className={`p-4 rounded-xl text-xs font-semibold border ${
                 testResult.success 
                   ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 

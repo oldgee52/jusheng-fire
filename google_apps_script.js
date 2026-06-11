@@ -1,18 +1,15 @@
 /**
- * 消防檢查紀錄系統 - Google Apps Script 橋接程式碼
+ * 消防檢查紀錄系統 - Google Apps Script 橋接程式碼 (直接連線修正版)
  * 
  * 使用方式：
  * 1. 在您的 Google 試算表（Google Sheet）中，點選選單的「擴充功能」 -> 「Apps Script」
  * 2. 清空原本的程式碼，並將此檔案的所有內容貼上
  * 3. 點選上方儲存按鈕（硬碟圖示）
- * 4. 點選右上角的「部署」 -> 「新增部署」
- * 5. 在左側齒輪圖示選擇「網頁應用程式 (Web App)」
- * 6. 設定如下：
- *    - 說明：消防檢查系統 API
- *    - 專案執行身分：您自己 (您的 Google 帳號)
- *    - 誰有存取權：任何人 (Anyone)
- * 7. 點選「部署」，並授予 Google 帳號授權（需要點選進階 -> 點選前往此指令碼）
- * 8. 複製產生的「網頁應用程式 URL」，稍後將貼回網頁的「系統設定」中。
+ * 4. 點選右上角的「部署」 -> 「管理部署」
+ * 5. 點選右側的「鉛筆圖示 (編輯)」
+ * 6. 在「版本」選單選擇「新版本 (New Version)」
+ * 7. 設定誰有存取權為「任何人 (Anyone)」，點選「部署」
+ * 8. 複製產生的「網頁應用程式 URL」，貼回網頁的「系統設定」中。
  */
 
 function doGet(e) {
@@ -31,9 +28,9 @@ function doGet(e) {
     inspections: getSheetData(inspectionsSheet)
   };
   
+  // Google Apps Script 會自動為 TextOutput JSON 加上 CORS 轉址與 Allow-Origin 標頭，不需手動 setHeader
   return ContentService.createTextOutput(JSON.stringify({ status: "success", data: data }))
-    .setMimeType(ContentService.MimeType.JSON)
-    .setHeader("Access-Control-Allow-Origin", "*");
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
@@ -147,11 +144,10 @@ function doPost(e) {
   return jsonResponse({ status: "error", message: "未知的 action: " + action });
 }
 
-// 輔助函式：回傳 JSON 並設定跨網域標頭
+// 輔助函式：回傳 JSON
 function jsonResponse(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON)
-    .setHeader("Access-Control-Allow-Origin", "*");
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
 // 輔助函式：將工作表資料轉換為 JSON 陣列

@@ -157,23 +157,28 @@ function App() {
   const handleSaveSettings = (newSettings) => {
     db.saveSettings(newSettings);
     setSettings(newSettings);
-    // 若開啟了同步，儲存設定後自動進行一次強制同步以拉取雲端資料
-    db.getAllData(true).then(res => {
-      setClients(res.clients);
-      setEquipment(res.equipment);
-      setInspections(res.inspections);
-      setSyncStatus({
-        source: res.source,
-        syncing: false,
-        error: res.error || null
+    // 若開啟了同步且網址非空，儲存設定後自動進行一次強制同步以拉取雲端資料
+    if (newSettings.gasUrl && newSettings.syncEnabled) {
+      db.getAllData(true).then(res => {
+        setClients(res.clients);
+        setEquipment(res.equipment);
+        setInspections(res.inspections);
+        setSyncStatus({
+          source: res.source,
+          syncing: false,
+          error: res.error || null
+        });
+      }).catch(e => {
+        setSyncStatus(prev => ({
+          ...prev,
+          syncing: false,
+          error: e.message
+        }));
       });
-    }).catch(e => {
-      setSyncStatus(prev => ({
-        ...prev,
-        syncing: false,
-        error: e.message
-      }));
-    });
+    } else {
+      // 若清空了網址或關閉同步，直接回歸純本機資料，並將連線錯誤清空
+      loadData(false);
+    }
   };
 
   // 匯入備份資料
